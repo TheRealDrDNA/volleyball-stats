@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="A simple courtside volleyball statistics tracker for four players.">
+  <title>Volleyball Stats</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div>
+          <div class="eyebrow">COURTSIDE TRACKER <span class="live-dot"></span> LIVE</div>
+          <h1>VOLLEYBALL STATS</h1>
+        </div>
+        <button class="icon-button" id="editPlayers" aria-label="Edit player names" title="Edit player names">✎</button>
+      </div>
+      <div class="match-meta">
+        <label class="opponent-wrap">OPPONENT
+          <input id="opponent" value="Opponent Team A" maxlength="40" aria-label="Opponent name">
+        </label>
+        <label class="set-wrap">SET
+          <select id="setNumber" aria-label="Current set">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="players" aria-label="Select player">
+      <div class="section-kicker">PLAYER STATISTICS</div>
+      <div class="player-tabs" id="playerTabs"></div>
+    </section>
+
+    <section class="stat-card serve-card">
+      <div class="card-heading"><div><span class="section-kicker">01 / SERVING</span><h2>Serving</h2></div><span class="ball-icon">●</span></div>
+      <div class="stat-grid three">
+        <div class="stat"><span>ACES</span><strong id="aces">0</strong></div>
+        <div class="stat"><span>ERRORS</span><strong id="serveErrors">0</strong></div>
+        <div class="stat"><span>ATTEMPTS</span><strong id="serveAttempts">0</strong></div>
+      </div>
+      <div class="action-grid">
+        <button class="action positive" data-action="ace">ACE <small>+1 ace / attempt</small></button>
+        <button class="action negative" data-action="serveError">ERROR <small>+1 error / attempt</small></button>
+        <button class="action in-button" data-action="serveIn">IN <small>+1 attempt</small></button>
+      </div>
+    </section>
+
+    <section class="stat-card hit-card">
+      <div class="card-heading"><div><span class="section-kicker">02 / ATTACKING</span><h2>Hitting</h2></div><span class="kill-chip">KILL % <b id="killPct">.000</b></span></div>
+      <div class="stat-grid three">
+        <div class="stat"><span>KILLS</span><strong id="kills">0</strong></div>
+        <div class="stat"><span>ERRORS</span><strong id="hitErrors">0</strong></div>
+        <div class="stat"><span>ATTEMPTS</span><strong id="hitAttempts">0</strong></div>
+      </div>
+      <div class="action-grid">
+        <button class="action positive" data-action="kill">KILL <small>+1 kill / attempt</small></button>
+        <button class="action negative" data-action="hitError">ERROR <small>+1 error / attempt</small></button>
+        <button class="action in-button" data-action="hitIn">IN <small>+1 attempt</small></button>
+      </div>
+    </section>
+
+    <section class="score-card">
+      <div class="score-heading"><div><span class="section-kicker">MATCH SCORE</span><h2>Current set</h2></div><span class="score-live">LIVE</span></div>
+      <div class="scoreboard">
+        <div class="team-score">
+          <span>OUR TEAM</span><strong id="ourScore">0</strong>
+          <div class="score-controls"><button data-score="our" data-delta="-1" aria-label="Decrease our score">−</button><button data-score="our" data-delta="1" aria-label="Increase our score">+</button></div>
+        </div>
+        <div class="score-divider">—</div>
+        <div class="team-score">
+          <span id="opponentScoreLabel">OPPONENT</span><strong id="oppScore">0</strong>
+          <div class="score-controls"><button data-score="opp" data-delta="-1" aria-label="Decrease opponent score">−</button><button data-score="opp" data-delta="1" aria-label="Increase opponent score">+</button></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-actions">
+      <button class="utility-button" id="resetScore">↺ <span>RESET SCORE</span></button>
+      <button class="utility-button" id="resetStats">⌫ <span>RESET STATS</span></button>
+      <button class="utility-button export-button" id="exportCsv">⇩ <span>CSV</span></button>
+    </footer>
+    <p class="save-note"><span class="save-check">●</span> Saved on this device</p>
+  </main>
+
+  <dialog id="confirmDialog" class="dialog">
+    <form method="dialog" class="dialog-content">
+      <div class="dialog-mark" id="dialogMark">?</div>
+      <h2 id="dialogTitle">Confirm action</h2>
+      <p id="dialogMessage"></p>
+      <div class="dialog-actions">
+        <button class="cancel-button" value="cancel">Cancel</button>
+        <button class="confirm-button" id="dialogConfirm" value="confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="namesDialog" class="dialog">
+    <form method="dialog" class="dialog-content names-form" id="namesForm">
+      <div class="dialog-mark">✎</div>
+      <h2>Edit player names</h2>
+      <p>Names are saved on this device.</p>
+      <div id="nameInputs"></div>
+      <div class="dialog-actions">
+        <button class="cancel-button" value="cancel">Cancel</button>
+        <button class="confirm-button" value="save">Save names</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
