@@ -1,5 +1,5 @@
 const DEFAULT_NAMES = ["Zoe", "Gracie", "Kendall", "Bella"];
-const freshPlayer = name => ({name, aces:0, serveErrors:0, serveAttempts:0, kills:0, hitErrors:0, hitAttempts:0});
+const freshPlayer = name => ({name, aces:0, serveErrors:0, serveAttempts:0, kills:0, hitErrors:0, hitAttempts:0, serveHistory:[], hitHistory:[]});
 const STORAGE_KEY = "volleyballStatsApp.v1";
 let state = loadState();
 let selected = 0;
@@ -9,7 +9,9 @@ function loadState(){
   try{
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if(saved && Array.isArray(saved.players) && saved.players.length === 4){
-      return {players:saved.players.map((p,i)=>({...freshPlayer(p.name || DEFAULT_NAMES[i]),...p})),
+      return {players:saved.players.map((p,i)=>({...freshPlayer(p.name || DEFAULT_NAMES[i]),...p,
+        serveHistory:Array.isArray(p.serveHistory)?p.serveHistory:[],
+        hitHistory:Array.isArray(p.hitHistory)?p.hitHistory:[]})),
         opponent:saved.opponent || "Opponent Team A", setNumber:String(saved.setNumber || "1"),
         ourScore:Math.max(0,Number(saved.ourScore)||0), oppScore:Math.max(0,Number(saved.oppScore)||0)};
     }
@@ -24,6 +26,8 @@ function render(){
   $("aces").textContent=p.aces;$("serveErrors").textContent=p.serveErrors;$("serveAttempts").textContent=p.serveAttempts;
   $("kills").textContent=p.kills;$("hitErrors").textContent=p.hitErrors;$("hitAttempts").textContent=p.hitAttempts;
   $("killPct").textContent=p.hitAttempts ? ((p.kills-p.hitErrors)/p.hitAttempts).toFixed(3).replace(/^0/,"") : ".000";
+  $("undoServe").disabled=!p.serveHistory.length;
+  $("undoHit").disabled=!p.hitHistory.length;
   $("ourScore").textContent=state.ourScore;$("oppScore").textContent=state.oppScore;
   $("opponent").value=state.opponent;$("setNumber").value=state.setNumber;
   $("opponentScoreLabel").textContent=(state.opponent||"OPPONENT").toUpperCase();
@@ -32,10 +36,29 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 $("playerTabs").addEventListener("click",e=>{const b=e.target.closest("[data-player]");if(b){selected=Number(b.dataset.player);render();}});
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{
   const p=state.players[selected],a=b.dataset.action;
-  if(a==="ace"){p.aces++;p.serveAttempts++} if(a==="serveError"){p.serveErrors++;p.serveAttempts++} if(a==="serveIn")p.serveAttempts++;
-  if(a==="kill"){p.kills++;p.hitAttempts++} if(a==="hitError"){p.hitErrors++;p.hitAttempts++} if(a==="hitIn")p.hitAttempts++;
+  if(a==="ace"){p.aces++;p.serveAttempts++;p.serveHistory.push("ace")}
+  if(a==="serveError"){p.serveErrors++;p.serveAttempts++;p.serveHistory.push("serveError")}
+  if(a==="serveIn"){p.serveAttempts++;p.serveHistory.push("serveIn")}
+  if(a==="kill"){p.kills++;p.hitAttempts++;p.hitHistory.push("kill")}
+  if(a==="hitError"){p.hitErrors++;p.hitAttempts++;p.hitHistory.push("hitError")}
+  if(a==="hitIn"){p.hitAttempts++;p.hitHistory.push("hitIn")}
   save();render();
 }));
+function undoStat(kind){
+  const p=state.players[selected];
+  const history=kind==="serve"?p.serveHistory:p.hitHistory;
+  const last=history.pop();
+  if(!last)return;
+  if(last==="ace"){p.aces=Math.max(0,p.aces-1);p.serveAttempts=Math.max(0,p.serveAttempts-1);}
+  if(last==="serveError"){p.serveErrors=Math.max(0,p.serveErrors-1);p.serveAttempts=Math.max(0,p.serveAttempts-1);}
+  if(last==="serveIn")p.serveAttempts=Math.max(0,p.serveAttempts-1);
+  if(last==="kill"){p.kills=Math.max(0,p.kills-1);p.hitAttempts=Math.max(0,p.hitAttempts-1);}
+  if(last==="hitError"){p.hitErrors=Math.max(0,p.hitErrors-1);p.hitAttempts=Math.max(0,p.hitAttempts-1);}
+  if(last==="hitIn")p.hitAttempts=Math.max(0,p.hitAttempts-1);
+  save();render();
+}
+$("undoServe").addEventListener("click",()=>undoStat("serve"));
+$("undoHit").addEventListener("click",()=>undoStat("hit"));
 document.querySelectorAll("[data-score]").forEach(b=>b.addEventListener("click",()=>{
   const key=b.dataset.score==="our"?"ourScore":"oppScore";
   state[key]=Math.max(0,state[key]+Number(b.dataset.delta));save();render();

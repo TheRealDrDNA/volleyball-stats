@@ -4,8 +4,8 @@ A mobile-first, offline-capable volleyball statistics tracker for four players.
 
 ## Features
 - Four editable player tabs with independent accumulated statistics.
-- Serving: ACE, ERROR, IN.
-- Hitting: KILL, ERROR, IN, with kill percentage calculated as `(kills - attack errors) / attack attempts`.
+- Serving: ACE, ERROR, IN, plus an independent Undo button for the most recent serving event.
+- Hitting: KILL, ERROR, IN, plus an independent Undo button for the most recent hitting event, with kill percentage calculated as `(kills - attack errors) / attack attempts`.
 - Shared current-set score for Our Team and Opponent.
 - Confirmation before Reset Score, Reset Stats, and CSV export.
 - One CSV export containing all four players.
